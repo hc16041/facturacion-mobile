@@ -48,7 +48,8 @@ import { AuthService } from '../../core/auth/auth.service';
       display: flex;
       flex-direction: column;
       gap: 16px;
-      padding: 32px 20px;
+      /* No shell header on this screen, so the form owns the top safe area. */
+      padding: calc(var(--safe-top) + 40px) 20px 32px;
       max-width: 420px;
       margin: 0 auto;
     }

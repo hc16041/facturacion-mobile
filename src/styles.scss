@@ -77,6 +77,10 @@ app-root {
   overflow: hidden;
 }
 
+.shell--fullscreen {
+  grid-template-rows: 1fr;
+}
+
 .shell__header {
   padding: calc(var(--safe-top) + 12px) var(--pad) 12px;
   background: var(--surface);

@@ -1,16 +1,18 @@
-<div class="shell">
-  <header class="shell__header">
-    <h1 class="shell__title">{{ title() }}</h1>
-    @if (subtitle()) {
-      <p class="shell__subtitle">{{ subtitle() }}</p>
-    }
-  </header>
+<div class="shell" [class.shell--fullscreen]="fullscreen()">
+  @if (!fullscreen()) {
+    <header class="shell__header">
+      <h1 class="shell__title">{{ title() }}</h1>
+      @if (subtitle()) {
+        <p class="shell__subtitle">{{ subtitle() }}</p>
+      }
+    </header>
+  }
 
   <main class="shell__content">
     <router-outlet />
   </main>
 
-  @if (!hideTabs()) {
+  @if (!fullscreen()) {
     <nav class="tabbar" aria-label="Navegación principal">
       @for (tab of tabs; track tab.path) {
         <a

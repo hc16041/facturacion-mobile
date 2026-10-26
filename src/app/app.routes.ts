@@ -8,7 +8,7 @@ export const routes: Routes = [
     path: 'login',
     canActivate: [guestGuard],
     loadComponent: () => import('./features/login/login.page').then((m) => m.LoginPage),
-    data: { title: 'Ingresar', subtitle: '', hideTabs: true },
+    data: { title: 'Ingresar', subtitle: '', fullscreen: true },
   },
   {
     path: 'inicio',
