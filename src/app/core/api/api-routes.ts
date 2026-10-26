@@ -7,6 +7,7 @@
  * to build a URL.
  */
 import { environment } from '../../../environments/environment';
+import { API_BASE } from './api-base';
 
 export interface ApiRoute {
   readonly method: 'GET' | 'POST' | 'PUT' | 'DELETE';
@@ -41,5 +42,5 @@ export function resolvePath(route: ApiRoute, id?: number): string {
  * this function so the base is joined exactly once.
  */
 export function apiUrl(route: ApiRoute, id?: number): string {
-  return new URL(resolvePath(route, id), environment.apiUrl).toString();
+  return new URL(resolvePath(route, id), API_BASE).toString();
 }

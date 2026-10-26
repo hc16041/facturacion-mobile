@@ -11,6 +11,13 @@ const config: CapacitorConfig = {
     Keyboard: {
       resize: 'native',
     },
+    // Requests go through the native stack instead of the WebView. The app is
+    // served from https://localhost, so a plain-HTTP API (local dev, or a LAN
+    // server) would otherwise be blocked twice: by mixed-content rules and by
+    // CORS. Native transport also removes the CORS dependency for every call.
+    CapacitorHttp: {
+      enabled: true,
+    },
   },
 };
 

@@ -2,7 +2,7 @@ import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 
 import { AuthService } from './auth.service';
-import { environment } from '../../../environments/environment';
+import { API_BASE } from '../api/api-base';
 
 /**
  * Compares origins, not prefixes. A prefix check would accept
@@ -21,7 +21,7 @@ export function isOwnApi(url: string, base: string): boolean {
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const token = inject(AuthService).token();
 
-  if (!token || !isOwnApi(request.url, environment.apiUrl)) {
+  if (!token || !isOwnApi(request.url, API_BASE)) {
     return next(request);
   }
 
