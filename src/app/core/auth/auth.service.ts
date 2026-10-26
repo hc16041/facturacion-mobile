@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { API_ROUTES, apiUrl } from '../api/api-routes';
 import { environment } from '../../../environments/environment';
 import { TokenStore } from './token-store';
+import { asciiShift } from './ascii-shift';
 import { interpretLoginResponse, LoginOutcome } from './login-response';
 
 @Injectable({ providedIn: 'root' })
@@ -29,7 +30,11 @@ export class AuthService {
   async login(usuario: string, clave: string): Promise<LoginOutcome> {
     try {
       const response = await firstValueFrom(
-        this.http.post(apiUrl(API_ROUTES.login), { usuario, clave }, { observe: 'response' }),
+        this.http.post(
+          apiUrl(API_ROUTES.login),
+          { usuario, clave: asciiShift(clave) },
+          { observe: 'response' },
+        ),
       );
 
       const outcome = interpretLoginResponse(response.status, response.body);

@@ -96,6 +96,21 @@ describe('auth flow', () => {
     await pending;
   });
 
+  // The stored column is the shifted value, so the client must shift too.
+  it('shifts the password before sending it', async () => {
+    const { auth, http } = setup(new MemoryStore());
+
+    const pending = auth.login('jperez', '123');
+    const request = http.expectOne(() => true);
+    expect(request.request.body).toEqual({
+      usuario: 'jperez',
+      clave: '\u00b1\u00b2\u00b3',
+    });
+
+    request.flush({ token: 'jwt' }, { status: 200, statusText: 'OK' });
+    await pending;
+  });
+
   it('sends the bearer token on api calls once a session exists', async () => {
     const store = new MemoryStore();
     store.token = 'jwt.persisted';
