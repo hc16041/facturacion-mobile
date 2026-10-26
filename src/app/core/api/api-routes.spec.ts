@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { API_ROUTES } from './api-routes';
+import { API_ROUTES, apiUrl } from './api-routes';
+import { environment } from '../../../environments/environment';
 
 // S4: the backend does not share one prefix. These exact paths were read from
 // the controllers, so this test is the contract for the whole client.
@@ -18,6 +19,19 @@ describe('API_ROUTES', () => {
   it('builds the parameterised routes', () => {
     expect(API_ROUTES.cxcDetalle.path(42)).toBe('/CuentasPorCobrar/42');
     expect(API_ROUTES.cxcAbonos.path(42)).toBe('/CuentasPorCobrar/42/abonos');
+  });
+
+  it('includes the account creation route', () => {
+    expect(API_ROUTES.cxcGenerar.path).toBe('/CuentasPorCobrar/generar');
+  });
+
+  // A bare path would be resolved by the WebView against its own origin.
+  it('joins every route against the configured api base', () => {
+    expect(apiUrl(API_ROUTES.login)).toBe(`${environment.apiUrl}/api/Login/Login`);
+    expect(apiUrl(API_ROUTES.dashboard)).toBe(`${environment.apiUrl}/Dashboard/resumen`);
+    expect(apiUrl(API_ROUTES.cxcAbonos, 42)).toBe(
+      `${environment.apiUrl}/CuentasPorCobrar/42/abonos`,
+    );
   });
 
   it('never produces a path that would be double-joined with the base url', () => {

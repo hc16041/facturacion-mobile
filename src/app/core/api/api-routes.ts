@@ -6,6 +6,8 @@
  * without api/. Each entry mirrors the controller attribute so no screen needs
  * to build a URL.
  */
+import { environment } from '../../../environments/environment';
+
 export interface ApiRoute {
   readonly method: 'GET' | 'POST' | 'PUT' | 'DELETE';
   readonly path: string | ((id: number) => string);
@@ -18,6 +20,7 @@ export const API_ROUTES = {
 
   dashboard: { method: 'GET', path: '/Dashboard/resumen' },
 
+  cxcGenerar: { method: 'POST', path: '/CuentasPorCobrar/generar' },
   cxcEmpresa: { method: 'GET', path: '/CuentasPorCobrar/empresa' },
   cxcPendientes: { method: 'GET', path: '/CuentasPorCobrar/empresa/pendientes' },
   cxcBuscar: { method: 'GET', path: '/CuentasPorCobrar/empresa/buscar' },
@@ -28,4 +31,15 @@ export const API_ROUTES = {
 
 export function resolvePath(route: ApiRoute, id?: number): string {
   return typeof route.path === 'function' ? route.path(id ?? 0) : route.path;
+}
+
+/**
+ * Absolute url for a route.
+ *
+ * A bare path is resolved by the WebView against its own origin
+ * (https://localhost), never against the API. Every request must go through
+ * this function so the base is joined exactly once.
+ */
+export function apiUrl(route: ApiRoute, id?: number): string {
+  return new URL(resolvePath(route, id), environment.apiUrl).toString();
 }
