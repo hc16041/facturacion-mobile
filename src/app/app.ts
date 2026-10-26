@@ -20,6 +20,7 @@ export class App {
 
   protected readonly title = signal('Facturación');
   protected readonly subtitle = signal('');
+  protected readonly hideTabs = signal(false);
 
   protected readonly tabs: readonly Tab[] = [
     {
@@ -66,5 +67,6 @@ export class App {
 
     this.title.set((route.snapshot.data['title'] as string | undefined) ?? 'Facturación');
     this.subtitle.set((route.snapshot.data['subtitle'] as string | undefined) ?? '');
+    this.hideTabs.set(route.snapshot.data['hideTabs'] === true);
   }
 }

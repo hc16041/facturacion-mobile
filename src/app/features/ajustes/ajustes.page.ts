@@ -1,5 +1,7 @@
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
-import { environment } from '../../../environments/environment';
+import { Router } from '@angular/router';
+
+import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
   selector: 'app-ajustes-page',
@@ -7,22 +9,37 @@ import { environment } from '../../../environments/environment';
   template: `
     <section class="card">
       <h2 class="section-title">Sesión</h2>
-      @if (session.usuario()) {
-        <p>{{ session.usuario() }}</p>
-      } @else {
-        <p class="muted">Sin sesión iniciada.</p>
-      }
+      <p>{{ auth.usuario() ?? 'Sin sesión' }}</p>
+      <button class="logout" type="button" (click)="logout()">Cerrar sesión</button>
     </section>
 
     <section class="card">
       <h2 class="section-title">Servidor</h2>
-      <p class="muted amount">{{ apiUrl }}</p>
+      <p class="muted amount">{{ auth.apiUrl() }}</p>
     </section>
+  `,
+  styles: `
+    .logout {
+      width: 100%;
+      height: 44px;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      color: var(--danger);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
   `,
 })
 export class AjustesPage {
-  protected readonly apiUrl = environment.apiUrl;
+  protected readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
-  // Placeholder until T3 wires the real session store.
-  protected readonly session = { usuario: () => undefined as string | undefined };
+  protected async logout(): Promise<void> {
+    await this.auth.logout();
+    await this.router.navigateByUrl('/login', { replaceUrl: true });
+  }
 }

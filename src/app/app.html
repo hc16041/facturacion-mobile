@@ -10,21 +10,23 @@
     <router-outlet />
   </main>
 
-  <nav class="tabbar" aria-label="Navegación principal">
-    @for (tab of tabs; track tab.path) {
-      <a
-        class="tabbar__item"
-        [routerLink]="tab.path"
-        routerLinkActive="is-active"
-        [routerLinkActiveOptions]="{ exact: tab.exact }"
-      >
-        <svg class="tabbar__icon" viewBox="0 0 24 24" aria-hidden="true">
-          @for (d of tab.paths; track d) {
-            <path [attr.d]="d" />
-          }
-        </svg>
-        <span>{{ tab.label }}</span>
-      </a>
-    }
-  </nav>
+  @if (!hideTabs()) {
+    <nav class="tabbar" aria-label="Navegación principal">
+      @for (tab of tabs; track tab.path) {
+        <a
+          class="tabbar__item"
+          [routerLink]="tab.path"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: tab.exact }"
+        >
+          <svg class="tabbar__icon" viewBox="0 0 24 24" aria-hidden="true">
+            @for (d of tab.paths; track d) {
+              <path [attr.d]="d" />
+            }
+          </svg>
+          <span>{{ tab.label }}</span>
+        </a>
+      }
+    </nav>
+  }
 </div>
