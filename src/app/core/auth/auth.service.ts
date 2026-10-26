@@ -6,7 +6,7 @@ import { API_ROUTES, apiUrl } from '../api/api-routes';
 import { environment } from '../../../environments/environment';
 import { TokenStore } from './token-store';
 import { asciiShift } from './ascii-shift';
-import { interpretLoginResponse, LoginOutcome } from './login-response';
+import { interpretLoginResponse, LoginOutcome, normalizeToken } from './login-response';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -22,8 +22,11 @@ export class AuthService {
 
   /** Runs once at startup, before the first guard evaluation. */
   async restore(): Promise<void> {
-    const [token, usuario] = await Promise.all([this.store.readToken(), this.store.readUsuario()]);
-    this.tokenSignal.set(token);
+    const [stored, usuario] = await Promise.all([this.store.readToken(), this.store.readUsuario()]);
+
+    // A token persisted by an older build may still carry the scheme prefix.
+    const token = normalizeToken(stored);
+    this.tokenSignal.set(token ?? null);
     this.usuarioSignal.set(usuario);
   }
 

@@ -13,6 +13,22 @@ function firstString(...values: unknown[]): string | undefined {
 }
 
 /**
+ * JwtService returns the whole Authorization header value, so the `token` field
+ * arrives as "Bearer eyJ...". Storing that and adding our own scheme would send
+ * "Bearer Bearer eyJ...", which the API rejects as an invalid token. Keep the
+ * bare JWT and add the scheme exactly once when the request is made.
+ */
+export function normalizeToken(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+
+  const trimmed = value.trim();
+  if (/^bearer$/i.test(trimmed)) return undefined;
+
+  const bare = trimmed.replace(/^bearer\s+/i, '').trim();
+  return bare.length > 0 ? bare : undefined;
+}
+
+/**
  * LoginController answers with three different shapes:
  *   200 { token }
  *   200 { requiere2FA: true, usuario }
@@ -38,8 +54,8 @@ export function interpretLoginResponse(status: number, body: unknown): LoginOutc
     };
   }
 
-  const token = payload['token'];
-  if (typeof token === 'string' && token.length > 0) {
+  const token = normalizeToken(payload['token']);
+  if (token) {
     return { kind: 'session', token };
   }
 

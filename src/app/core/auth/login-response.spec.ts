@@ -37,4 +37,31 @@ describe('interpretLoginResponse', () => {
     const result = interpretLoginResponse(500, null);
     expect(result.kind).toBe('error');
   });
+
+  // JwtService returns the full header value ("Bearer eyJ...") in the token
+  // field, so a client that prepends its own "Bearer " sends an invalid header.
+  it('strips the scheme prefix the backend includes in the token field', () => {
+    expect(interpretLoginResponse(200, { token: 'Bearer eyJhbGci.eyJzdWIi.sig' })).toEqual({
+      kind: 'session',
+      token: 'eyJhbGci.eyJzdWIi.sig',
+    });
+  });
+
+  it('leaves a bare token untouched', () => {
+    expect(interpretLoginResponse(200, { token: 'eyJhbGci.eyJzdWIi.sig' })).toEqual({
+      kind: 'session',
+      token: 'eyJhbGci.eyJzdWIi.sig',
+    });
+  });
+
+  it('tolerates a lowercase prefix and surrounding spaces', () => {
+    expect(interpretLoginResponse(200, { token: '  bearer  eyJ.a.b  ' })).toEqual({
+      kind: 'session',
+      token: 'eyJ.a.b',
+    });
+  });
+
+  it('rejects a token field that holds only the scheme', () => {
+    expect(interpretLoginResponse(200, { token: 'Bearer ' }).kind).toBe('error');
+  });
 });

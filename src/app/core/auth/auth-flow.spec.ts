@@ -129,4 +129,25 @@ describe('auth flow', () => {
       expect(router.url).toBe('/login');
     }
   });
+
+  // A token stored by an older build carries the scheme prefix; restoring it
+  // verbatim would make every request send "Bearer Bearer ...".
+  it('normalises a persisted token that still carries the scheme', async () => {
+    const store = new MemoryStore();
+    store.token = 'Bearer eyJ.persisted.sig';
+    store.usuario = 'jperez';
+    const { auth } = setup(store);
+
+    await TestBed.inject(ApplicationInitStatus).donePromise;
+    expect(auth.token()).toBe('eyJ.persisted.sig');
+  });
+
+  it('treats a persisted value that is only the scheme as no session', async () => {
+    const store = new MemoryStore();
+    store.token = 'Bearer ';
+    const { auth } = setup(store);
+
+    await TestBed.inject(ApplicationInitStatus).donePromise;
+    expect(auth.isAuthenticated()).toBe(false);
+  });
 });
