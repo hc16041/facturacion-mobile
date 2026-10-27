@@ -1,6 +1,8 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed } from '@angular/core';
 
 import { DteService } from '../../core/api/dte.service';
+import { shareDteReceipt } from '../../core/api/dte-receipt';
+import { AuthService } from '../../core/auth/auth.service';
 import { DteRow } from '../../core/api/dte';
 import { formatMoney } from '../../core/format/money';
 
@@ -40,39 +42,49 @@ type StateFilter = 'TODOS' | 'PROCESADO' | 'RECHAZADO';
 
       <section class="card list">
         @for (row of visible(); track row.correlativo) {
-          <button type="button" class="row" (click)="toggle(row.correlativo)">
-            <span class="row__head">
-              <span class="row__title">{{ row.tipoLabel }} #{{ row.correlativo }}</span>
-              <span class="row__amount amount">{{ money(row.totalPagar) }}</span>
-            </span>
-            <span class="row__meta">
-              <span>{{ shortDate(row.fecEmi) }}</span>
-              <span class="badge" [class]="badgeClass(row.estado)">{{ row.estado }}</span>
-            </span>
+          <div class="row">
+            <button type="button" class="row__toggle" (click)="toggle(row.correlativo)">
+              <span class="row__head">
+                <span class="row__title">{{ row.tipoLabel }} #{{ row.correlativo }}</span>
+                <span class="row__amount amount">{{ money(row.totalPagar) }}</span>
+              </span>
+              <span class="row__meta">
+                <span>{{ shortDate(row.fecEmi) }}</span>
+                <span class="badge" [class]="badgeClass(row.estado)">{{ row.estado }}</span>
+              </span>
+            </button>
 
             @if (expanded() === row.correlativo) {
-              <span class="row__detail">
-                <span class="detail-line">
+              <div class="row__detail">
+                <div class="detail-line">
                   <span class="muted">Control</span><span>{{ row.numeroControl }}</span>
-                </span>
-                <span class="detail-line">
+                </div>
+                <div class="detail-line">
                   <span class="muted">Generación</span><span class="mono">{{ row.codigoGeneracion }}</span>
-                </span>
-                <span class="detail-line">
+                </div>
+                <div class="detail-line">
                   <span class="muted">Sello</span>
                   <span class="mono">{{ row.selloRecepcion || 'Sin sello' }}</span>
-                </span>
-                <span class="detail-line">
+                </div>
+                <div class="detail-line">
                   <span class="muted">Operación</span>
                   <span class="amount">{{ money(row.montoTotalOperacion) }}</span>
-                </span>
-                <span class="detail-line">
+                </div>
+                <div class="detail-line">
                   <span class="muted">Enviado</span>
                   <span>{{ row.fechaEnvioCorreo ? 'Sí' : 'No' }}</span>
-                </span>
-              </span>
+                </div>
+
+                <button type="button" class="share" [disabled]="sharing()" (click)="share(row)">
+                  {{ sharing() === row.correlativo ? 'Generando…' : 'Compartir comprobante' }}
+                </button>
+
+                @if (shareError()) {
+                  <p class="danger" role="alert">{{ shareError() }}</p>
+                }
+              </div>
             }
-          </button>
+          </div>
         }
       </section>
     }
@@ -109,21 +121,23 @@ type StateFilter = 'TODOS' | 'PROCESADO' | 'RECHAZADO';
       overflow: hidden;
     }
     .row {
+      border-top: 1px solid var(--border);
+    }
+    .row:first-of-type {
+      border-top: 0;
+    }
+    .row__toggle {
       display: block;
       width: 100%;
       padding: 12px var(--pad);
       border: 0;
-      border-top: 1px solid var(--border);
       background: none;
       color: inherit;
       font-family: inherit;
       text-align: left;
       cursor: pointer;
     }
-    .row:first-of-type {
-      border-top: 0;
-    }
-    .row:active {
+    .row__toggle:active {
       background: var(--surface-2);
     }
     .row__head {
@@ -168,10 +182,23 @@ type StateFilter = 'TODOS' | 'PROCESADO' | 'RECHAZADO';
       color: var(--text-muted);
     }
     .row__detail {
-      display: block;
-      margin-top: 10px;
-      padding-top: 10px;
+      padding: 10px var(--pad) 14px;
       border-top: 1px dashed var(--border);
+    }
+    .share {
+      width: 100%;
+      height: 44px;
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .share:disabled {
+      opacity: 0.6;
     }
     .detail-line {
       display: flex;
@@ -202,6 +229,7 @@ type StateFilter = 'TODOS' | 'PROCESADO' | 'RECHAZADO';
 })
 export class DtePage {
   private readonly dte = inject(DteService);
+  private readonly auth = inject(AuthService);
   private readonly year = new Date().getFullYear();
 
   protected readonly filters: readonly StateFilter[] = ['TODOS', 'PROCESADO', 'RECHAZADO'];
@@ -210,6 +238,8 @@ export class DtePage {
   protected readonly loading = signal(true);
   protected readonly error = signal('');
   protected readonly expanded = signal<number | null>(null);
+  protected readonly sharing = signal<number | null>(null);
+  protected readonly shareError = signal('');
 
   protected readonly visible = computed(() => {
     const active = this.filter();
@@ -245,6 +275,22 @@ export class DtePage {
 
   protected toggle(correlativo: number): void {
     this.expanded.set(this.expanded() === correlativo ? null : correlativo);
+    this.shareError.set('');
+  }
+
+  protected async share(row: DteRow): Promise<void> {
+    if (this.sharing() !== null) return;
+
+    this.shareError.set('');
+    this.sharing.set(row.correlativo);
+
+    try {
+      await shareDteReceipt(row.correlativo, row.codigoGeneracion, this.auth.token());
+    } catch {
+      this.shareError.set('No se pudo generar el comprobante.');
+    } finally {
+      this.sharing.set(null);
+    }
   }
 
   protected badgeClass(estado: string): string {

@@ -18,6 +18,7 @@ export const API_ROUTES = {
   login: { method: 'POST', path: '/api/Login/Login' },
 
   dteList: { method: 'POST', path: '/api/ListadoDTE/ObtenerListadoDTE' },
+  dtePdf: { method: 'POST', path: '/api/ImpresionDTE/ImpresionDTE' },
 
   dashboard: { method: 'GET', path: '/Dashboard/resumen' },
 
