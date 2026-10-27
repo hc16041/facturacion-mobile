@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { ApplicationInitStatus } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 
@@ -149,5 +150,25 @@ describe('auth flow', () => {
 
     await TestBed.inject(ApplicationInitStatus).donePromise;
     expect(auth.isAuthenticated()).toBe(false);
+  });
+
+  // An expired token used to leave every screen showing a generic error.
+  it('clears the session and redirects when the api answers 401', async () => {
+    const store = new MemoryStore();
+    store.token = 'expired.jwt.sig';
+    const { auth, http, router } = setup(store);
+
+    await TestBed.inject(ApplicationInitStatus).donePromise;
+    expect(auth.isAuthenticated()).toBe(true);
+
+    TestBed.inject(HttpClient)
+      .get(`http://localhost:5055/Dashboard/resumen`)
+      .subscribe({ error: () => undefined });
+
+    http.expectOne(() => true).flush('expired', { status: 401, statusText: 'Unauthorized' });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(auth.isAuthenticated()).toBe(false);
+    expect(router.url).toBe('/login');
   });
 });

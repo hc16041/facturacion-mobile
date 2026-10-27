@@ -57,9 +57,11 @@ export class AuthService {
   }
 
   async logout(): Promise<void> {
-    await this.store.clear();
+    // Signals first: a guard evaluates synchronously right after a 401 redirect,
+    // and it must already see an empty session. Persistence can finish after.
     this.tokenSignal.set(null);
     this.usuarioSignal.set(null);
+    await this.store.clear();
   }
 
   apiUrl(): string {
