@@ -18,7 +18,13 @@ export const API_ROUTES = {
   login: { method: 'POST', path: '/api/Login/Login' },
 
   dteList: { method: 'POST', path: '/api/ListadoDTE/ObtenerListadoDTE' },
+  dteSave: { method: 'POST', path: '/api/RecepcionDTE/GuardarDTE' },
   dtePdf: { method: 'POST', path: '/api/ImpresionDTE/ImpresionDTE' },
+  productList: { method: 'GET', path: '/Producto/Listar' },
+  receiverList: { method: 'GET', path: '/api/Receptor' },
+  establishmentList: { method: 'GET', path: '/Establecimiento/Listar' },
+  pointOfSaleList: { method: 'GET', path: '/PuntoVenta/Listar' },
+  operationConditionList: { method: 'POST', path: '/CondicionOperacion/ListadoCondicionOperacion' },
 
   dashboard: { method: 'GET', path: '/Dashboard/resumen' },
 

@@ -16,6 +16,18 @@ describe('API_ROUTES', () => {
     expect(API_ROUTES.cxcAbonar.path).toBe('/CuentasPorCobrar/abonar');
   });
 
+  it('exposes the existing DTE save and required invoice catalog endpoints', () => {
+    expect(API_ROUTES.dteSave).toEqual({ method: 'POST', path: '/api/RecepcionDTE/GuardarDTE' });
+    expect(API_ROUTES.productList.path).toBe('/Producto/Listar');
+    expect(API_ROUTES.receiverList.path).toBe('/api/Receptor');
+    expect(API_ROUTES.establishmentList.path).toBe('/Establecimiento/Listar');
+    expect(API_ROUTES.pointOfSaleList.path).toBe('/PuntoVenta/Listar');
+    expect(API_ROUTES.operationConditionList).toEqual({
+      method: 'POST',
+      path: '/CondicionOperacion/ListadoCondicionOperacion',
+    });
+  });
+
   it('builds the parameterised routes', () => {
     expect(API_ROUTES.cxcDetalle.path(42)).toBe('/CuentasPorCobrar/42');
     expect(API_ROUTES.cxcAbonos.path(42)).toBe('/CuentasPorCobrar/42/abonos');
