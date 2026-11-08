@@ -23,6 +23,12 @@ export const routes: Routes = [
     data: { title: 'DTE', subtitle: 'Documentos tributarios' },
   },
   {
+    path: 'facturar',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/facturar/facturar.page').then((m) => m.FacturarPage),
+    data: { title: 'Facturar', subtitle: 'Factura de consumidor final' },
+  },
+  {
     path: 'cobros',
     canActivate: [authGuard],
     loadComponent: () => import('./features/cobros/cobros.page').then((m) => m.CobrosPage),

@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { DteService } from '../../core/api/dte.service';
 import { shareDteReceipt } from '../../core/api/dte-receipt';
@@ -11,7 +12,9 @@ type StateFilter = 'TODOS' | 'PROCESADO' | 'RECHAZADO';
 @Component({
   selector: 'app-dte-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterLink],
   template: `
+    <a class="new-invoice" routerLink="/facturar">Nueva factura</a>
     <div class="filters">
       @for (option of filters; track option) {
         <button
@@ -94,6 +97,18 @@ type StateFilter = 'TODOS' | 'PROCESADO' | 'RECHAZADO';
       display: flex;
       gap: 8px;
       margin-bottom: 16px;
+    }
+    .new-invoice {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      margin-bottom: 16px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-weight: 650;
+      text-decoration: none;
     }
     .chip {
       height: 36px;
